@@ -1,0 +1,19 @@
+# build output
+target/
+out/
+*.class
+dependency-reduced-pom.xml
+
+# runtime data (journals, trade logs), only at the project root
+/data/
+/journal/
+*.log
+
+# test tool state
+.jqwik-database
+.playwright-mcp/
+
+# IDEs
+.idea/
+*.iml
+.vscode/

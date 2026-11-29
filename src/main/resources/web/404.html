@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found · TradeCore</title>
+  <meta name="description" content="This page does not exist on the TradeCore exchange. Go back to the live order book.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="notfound-page">
+  <header class="top top-simple">
+    <div class="brand">
+      <p class="brand-name"><a href="/">TradeCore</a></p>
+    </div>
+  </header>
+
+  <main class="notfound">
+    <div class="notfound-ladder" aria-hidden="true">
+      <span class="nf-row nf-ask"></span>
+      <span class="nf-row nf-ask"></span>
+      <span class="nf-spread">404</span>
+      <span class="nf-row nf-bid"></span>
+      <span class="nf-row nf-bid"></span>
+    </div>
+    <h1>No order book at this address</h1>
+    <p>The page <code id="missing-path"></code> does not exist. The exchange runs on a single page.</p>
+    <p><a class="submit buy notfound-link" href="/">Open the live order book</a></p>
+  </main>
+
+  <footer class="foot">
+    <p>© <span id="year">2026</span> TradeCore. Simulated market: orders here never reach a real exchange.</p>
+  </footer>
+
+  <script>
+    document.getElementById('missing-path').textContent = location.pathname;
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

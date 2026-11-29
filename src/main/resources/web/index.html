@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TradeCore exchange: live order book</title>
+  <meta name="description" content="Live view of the TradeCore matching engine: order book, price candles, market depth and trades, with an order form to buy and sell.">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TradeCore">
+  <meta property="og:title" content="TradeCore exchange: live order book">
+  <meta property="og:description" content="A low-latency stock exchange matching engine in Java, trading live: order book, candles, depth and trades.">
+  <meta property="og:image" content="/og.png">
+  <meta property="og:image:alt" content="TradeCore dashboard with the order book ladder, price candles and market depth">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1 class="brand-name"><a href="/" aria-label="TradeCore exchange, reload the dashboard">TradeCore</a></h1>
+      <span class="conn" id="conn" role="status"><span class="conn-dot"></span><span id="conn-text">Connecting</span></span>
+    </div>
+    <nav class="symbols" id="symbols" aria-label="Symbols"></nav>
+    <dl class="stats">
+      <div><dt>Orders per second</dt><dd id="s-orders">–</dd></div>
+      <div><dt>Trades per second</dt><dd id="s-trades">–</dd></div>
+      <div><dt>Matching latency, p99</dt><dd id="s-p99">–</dd></div>
+      <div><dt>Orders processed</dt><dd id="s-total">–</dd></div>
+    </dl>
+  </header>
+
+  <main class="grid">
+    <section class="panel ladder" aria-labelledby="ladder-title">
+      <h2 id="ladder-title"><span class="sym-name">TCS</span> order book</h2>
+      <table class="book" aria-describedby="ladder-help">
+        <thead>
+          <tr><th scope="col">Price</th><th scope="col">Shares</th><th scope="col">Orders</th></tr>
+        </thead>
+        <tbody id="asks"></tbody>
+        <tbody>
+          <tr class="spread-row"><td colspan="3">
+            <div class="spread">
+              <span class="ltp-label">Last trade</span>
+              <span class="ltp" id="ladder-ltp">–</span>
+              <span class="spread-text" id="spread-text">No orders yet</span>
+            </div>
+          </td></tr>
+        </tbody>
+        <tbody id="bids"></tbody>
+      </table>
+      <p class="help" id="ladder-help">Sell orders above the line, buy orders below. Click a price to use it in your order.</p>
+    </section>
+
+    <div class="charts">
+    <section class="panel price" aria-labelledby="price-title">
+      <div class="price-head">
+        <h2 id="price-title"><span class="sym-name">TCS</span> price, last 2 minutes</h2>
+        <div class="price-now"><span id="price-last">–</span><span id="price-change" class="change"></span></div>
+      </div>
+      <div class="key" aria-hidden="true">
+        <span><i class="swatch buy"></i>Closed higher</span>
+        <span><i class="swatch sell"></i>Closed lower</span>
+        <span class="muted">One candle per second</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="candles" role="img" aria-label="Price chart"></canvas>
+        <div class="tip" id="candles-tip" hidden></div>
+      </div>
+    </section>
+
+    <section class="panel depth" aria-labelledby="depth-title">
+      <h2 id="depth-title"><span class="sym-name">TCS</span> market depth</h2>
+      <div class="key" aria-hidden="true">
+        <span><i class="swatch buy"></i>Buy orders, total shares at this price or better</span>
+        <span><i class="swatch sell"></i>Sell orders</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="depth" role="img" aria-label="Market depth chart"></canvas>
+        <div class="tip" id="depth-tip" hidden></div>
+      </div>
+    </section>
+
+    </div>
+
+    <aside class="side">
+      <section class="panel ticket" aria-labelledby="ticket-title">
+        <h2 id="ticket-title">Place an order</h2>
+        <form id="ticket" novalidate>
+          <div class="side-toggle" role="radiogroup" aria-label="Side">
+            <label class="opt buy"><input type="radio" name="side" value="BUY" checked><span>Buy</span></label>
+            <label class="opt sell"><input type="radio" name="side" value="SELL"><span>Sell</span></label>
+          </div>
+          <div class="row2">
+            <label>Order type
+              <select name="type" id="f-type">
+                <option value="LIMIT">Limit</option>
+                <option value="MARKET">Market</option>
+              </select>
+            </label>
+            <label>Time in force
+              <select name="tif" id="f-tif">
+                <option value="GTC">Until cancelled</option>
+                <option value="IOC">Fill now, cancel rest</option>
+                <option value="FOK">All now or nothing</option>
+              </select>
+            </label>
+          </div>
+          <div class="row2">
+            <label>Price (₹)
+              <input name="price" id="f-price" inputmode="decimal" autocomplete="off">
+            </label>
+            <label>Shares
+              <input name="qty" id="f-qty" inputmode="numeric" autocomplete="off" value="10">
+            </label>
+          </div>
+          <button type="submit" id="f-submit" class="submit buy">Buy</button>
+          <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel mine" aria-labelledby="mine-title">
+        <h2 id="mine-title">Your orders</h2>
+        <ul id="my-orders" class="my-orders"></ul>
+        <p class="empty" id="my-empty">Orders you place here appear in this list.</p>
+      </section>
+
+      <section class="panel tape" aria-labelledby="tape-title">
+        <h2 id="tape-title"><span class="sym-name">TCS</span> trades</h2>
+        <table class="trades">
+          <thead><tr><th scope="col">Time</th><th scope="col">Price</th><th scope="col">Shares</th><th scope="col">Taker</th></tr></thead>
+          <tbody id="trades"></tbody>
+        </table>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p>© <span id="year">2026</span> TradeCore. Simulated market: orders here never reach a real exchange.</p>
+    <p id="engine-info" class="muted"></p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

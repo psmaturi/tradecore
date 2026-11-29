@@ -1,0 +1,4 @@
+# Store text with LF in the repo (CI and Docker run on Linux); keep binaries untouched.
+* text=auto eol=lf
+*.png binary
+*.pdf binary

@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build and test (scenarios, property tests, reference model, kill -9 recovery)
+        run: mvn -B verify
+
+      - name: Reference-model check on 1M random orders
+        run: mvn -B -q test -Dtest=ReferenceModelTest -Dreference.commands=1000000
+
+      - name: Worked example from the guide
+        run: java -cp target/tradecore.jar com.tradecore.cli.Main examples/worked-example.txt
+
+      - name: Benchmark smoke run (CI machines are noisy; this only checks it runs)
+        run: java -Xms1g -Xmx1g -cp target/tradecore.jar com.tradecore.bench.BookComparison 20000
+
+      - name: Docker image builds
+        run: docker build -t tradecore .

@@ -1,0 +1,20 @@
+services:
+  engine:
+    build: .
+    ports:
+      - "9000:9000"
+      - "8080:8080"         # web dashboard: http://localhost:8080
+    volumes:
+      - journal:/app/data        # the journal survives container restarts
+    restart: unless-stopped
+
+  bots:
+    build: .
+    depends_on:
+      - engine
+    command: ["com.tradecore.bots.BotMain", "--host=engine", "--port=9000",
+              "--traders=4", "--makers=1", "--rate=500", "--seconds=60"]
+    restart: "no"
+
+volumes:
+  journal:

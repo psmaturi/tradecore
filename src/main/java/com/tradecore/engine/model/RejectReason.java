@@ -1,0 +1,14 @@
+package com.tradecore.engine.model;
+
+public enum RejectReason {
+    UNKNOWN_SYMBOL,
+    UNKNOWN_ORDER,
+    DUPLICATE_CLIENT_ORDER_ID,
+    INVALID_QUANTITY,
+    INVALID_PRICE,
+    PRICE_NOT_ON_TICK,
+    INVALID_TRIGGER_PRICE,
+    MAX_QUANTITY_EXCEEDED,
+    PRICE_OUTSIDE_BAND,
+    MODIFY_NOT_ALLOWED
+}
